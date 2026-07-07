@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Servicio 1: La Base de Datos
+  mi-postgres:
+    image: postgres:15-alpine
+    container_name: mi-postgres
+    environment:
+      POSTGRES_PASSWORD: mi_secreto
+    volumes:
+      - mi-data-db:/var/lib/postgresql/data
+    networks:
+      - mi-red-local
+
+  # Servicio 2: El Administrador Web
+  mi-administrador:
+    image: adminer
+    container_name: mi-administrador
+    ports:
+      - "8080:8080"
+    networks:
+      - mi-red-local
+    depends_on:
+      - mi-postgres
+
+# 👇 AQUÍ ESTÁ EL NUEVO NIVEL: TU PROPIA APP
+  mi-script-monitor:
+    build: ./app-monitor  # Le dice a Docker que busque el Dockerfile en esa carpeta
+    container_name: mi-script-monitor
+    environment:
+      - DB_HOST=mi-postgres
+      - POSTGRES_PASSWORD=mi_secreto
+    networks:
+      - mi-red-local
+    depends_on:
+      - mi-postgres
+
+volumes:
+  mi-data-db:
+
+networks:
+  mi-red-local:
